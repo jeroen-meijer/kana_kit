@@ -7,19 +7,28 @@ String _katakanaToHiragana(
   bool destinationIsRomaji = false,
 }) {
   bool isCharInitialLongDash(String char, int index) {
-    assert(char.length == 1);
+    assert(
+      char.length == 1,
+      'char must be a single character',
+    );
 
     return _isCharLongDash(char) && index == 0;
   }
 
   bool isCharInnerLongDash(String char, int index) {
-    assert(char.length == 1);
+    assert(
+      char.length == 1,
+      'char must be a single character',
+    );
 
     return _isCharLongDash(char) && index > 0;
   }
 
   bool isKanaAsSymbol(String char) {
-    assert(char.length == 1);
+    assert(
+      char.length == 1,
+      'char must be a single character',
+    );
 
     return ['ヶ', 'ヵ'].contains(char);
   }
@@ -38,7 +47,7 @@ String _katakanaToHiragana(
   final hiraChars = <String>[];
   for (var index = 0; index < chars.length; index++) {
     final char = chars[index];
-    // Short circuit to avoid incorrect codeshift for 'ー' and '・'.
+    // Short circuit to avoid incorrect code shift for 'ー' and '・'.
     if (_isCharSlashDot(char) ||
         isCharInitialLongDash(char, index) ||
         isKanaAsSymbol(char)) {
@@ -161,9 +170,13 @@ class _MappingParser {
     if (subtree == null) {
       return null;
     }
+
     // If the next child node does not have a node value, set its node value to
     // the input.
-    return {'': tree[''] + nextChar, ...tree[nextChar]};
+    return {
+      '': (tree[''] as String) + nextChar,
+      ...(tree[nextChar] as Map<String, dynamic>),
+    };
   }
 
   List<_CharacterConversionToken> _newChunk(
@@ -174,7 +187,10 @@ class _MappingParser {
     final firstChar = remaining.chars.first;
 
     return _parse(
-      tree: {'': firstChar, ...(root[firstChar] ?? {})},
+      tree: {
+        '': firstChar,
+        ...((root[firstChar] as Map<String, dynamic>?) ?? {}),
+      },
       remaining: remaining.substring(1),
       lastCursor: currentCursor,
       currentCursor: currentCursor + 1,
